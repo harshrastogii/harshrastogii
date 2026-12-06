@@ -1,36 +1,8 @@
 {
  "login": "harshrastogii",
- "generated": "2026-12-05",
+ "generated": "2026-12-06",
  "source": "GitHub GraphQL contribution calendar",
  "days": [
-  {
-   "date": "2025-11-30",
-   "count": 0
-  },
-  {
-   "date": "2025-12-01",
-   "count": 0
-  },
-  {
-   "date": "2025-12-02",
-   "count": 0
-  },
-  {
-   "date": "2025-12-03",
-   "count": 0
-  },
-  {
-   "date": "2025-12-04",
-   "count": 0
-  },
-  {
-   "date": "2025-12-05",
-   "count": 0
-  },
-  {
-   "date": "2025-12-06",
-   "count": 0
-  },
   {
    "date": "2025-12-07",
    "count": 0
@@ -1481,33 +1453,37 @@
   },
   {
    "date": "2026-12-04",
-   "count": 18
+   "count": 19
   },
   {
    "date": "2026-12-05",
+   "count": 7
+  },
+  {
+   "date": "2026-12-06",
    "count": 0
   }
  ],
  "languages": [
   {
    "name": "HTML",
-   "share": 0.6425
+   "share": 0.6403
   },
   {
    "name": "Jupyter Notebook",
-   "share": 0.1974
+   "share": 0.1967
   },
   {
    "name": "Python",
-   "share": 0.0812
+   "share": 0.0844
   },
   {
    "name": "JavaScript",
-   "share": 0.0508
+   "share": 0.0506
   },
   {
    "name": "CSS",
-   "share": 0.0202
+   "share": 0.0201
   },
   {
    "name": "TypeScript",
