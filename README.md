@@ -97,11 +97,16 @@ Each image shows how the project works. Select one to open it.
 
 ## Leadership and community
 
-- **Northern Territory Lead, GovHack** (Aug 2025 to present). I run GovHack in the Territory: partnerships, sponsorship, volunteers and connecting participants with public datasets.
+- **Northern Territory Lead, GovHack** (Aug 2025 to present). I run GovHack in the Territory: partnerships, sponsorship, volunteers and connecting participants with public datasets. Delivered the largest NT Connections networking event nationally.
 - **Council Member, Multicultural Youth Council of the NT** (Oct 2026 to present), representing multicultural, migrant and refugee young people across the Territory.
 - **Invasive Species Surveillance Volunteer**, CDU Research Institute for the Environment and Livelihoods (Sep 2026 to present), on the Eurasian Tree Sparrow eradication program.
 - **President, CDU Information Technology Student Association** (Jul 2025 to Jul 2026).
 - Student representative on CDU's Learning and Teaching Committee, Your Voice Student Network, and the Indian Student Forum executive; Senior Buddy Mentor for new international students.
+
+## Recognition
+
+- **Vice-Chancellor recognition**, Charles Darwin University (Jul 2025), for the Data Bytes workshop series.
+- **On the Spot Award**, UniLodge Australia (Nov 2025), for leadership during Severe Tropical Cyclone Fina.
 
 ## How I work
 
@@ -116,6 +121,7 @@ Each image shows how the project works. Select one to open it.
 - **Machine learning:** gradient boosting, random forests, LSTMs, deep-learning audio classifiers, spatial and temporal cross-validation, calibration checks.
 - **Spatial:** GeoPandas, GDAL, QGIS and PyQGIS, H3, GDA2020, with delivery as GeoPackage, shapefile, KMZ and GeoJSON.
 - **Field monitoring:** AudioMoth acoustic recorders, KoboToolbox and XLSForm.
+- **Data quality:** pre-registered analysis plans, provenance from every figure to its source, record matching and reconciliation at scale.
 - **Engineering:** Python, SQL and PostgreSQL, FastAPI, Docker, GitHub Actions, React, MapLibre GL, Power BI and AWS.
 
 ## Contributions
