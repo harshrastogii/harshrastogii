@@ -1477,33 +1477,33 @@
   },
   {
    "date": "2026-12-17",
-   "count": 1
+   "count": 9
   }
  ],
  "languages": [
   {
    "name": "HTML",
-   "share": 0.6399
+   "share": 0.627
   },
   {
    "name": "Jupyter Notebook",
-   "share": 0.1969
+   "share": 0.1929
   },
   {
    "name": "Python",
-   "share": 0.0845
+   "share": 0.0844
   },
   {
    "name": "JavaScript",
-   "share": 0.0506
+   "share": 0.0498
   },
   {
    "name": "CSS",
-   "share": 0.0201
+   "share": 0.0216
   },
   {
    "name": "TypeScript",
-   "share": 0.0077
+   "share": 0.0159
   }
  ]
 }
