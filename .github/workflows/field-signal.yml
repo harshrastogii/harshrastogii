@@ -8,7 +8,7 @@ on:
     branches: [main]
     paths:
       - scripts/render_pulse.py
-      - data/alphabet.json
+      - scripts/svgkit.py
       - .github/workflows/field-signal.yml
 
 permissions:
@@ -26,7 +26,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Redraw the contributions chart from the calendar
+      - name: Render the seismograph from the contribution calendar
         env:
           # Optional: a PROFILE_TOKEN secret (read:user) also counts private contributions.
           GITHUB_TOKEN: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
@@ -35,5 +35,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/pulse.svg assets/pulse-narrow.svg data/pulse.json
+          git add assets/pulse.svg data/pulse.json
           git diff --cached --quiet || { git commit -m "Redraw field signal" && git push; }
