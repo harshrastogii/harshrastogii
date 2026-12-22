@@ -1,4 +1,4 @@
-"""Renders assets/pulse.svg: a year of GitHub contributions, one blade a day.
+"""Renders assets/pulse.svg: a year of GitHub contributions drawn as a trace.
 
     GITHUB_TOKEN=... python scripts/render_pulse.py          # fetch, save data/pulse.json, render
     python scripts/render_pulse.py --offline                 # re-render from data/pulse.json
@@ -14,9 +14,12 @@ import os
 import sys
 import urllib.request
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from svgkit import INK, SANS, TEAL, document, esc, f, rng  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data", "pulse.json")
-OUT = {"pulse.svg": 15.5, "pulse-narrow.svg": 32}     # file: lettering size
+OUT = os.path.join(ROOT, "assets", "pulse.svg")
 LOGIN = os.environ.get("PROFILE_LOGIN", "harshrastogii")
 
 QUERY = """
@@ -72,68 +75,72 @@ def streaks(counts):
     return current, longest
 
 
-with open(os.path.join(ROOT, "data", "alphabet.json"), encoding="utf-8") as _fh:
-    ALPHABET = json.load(_fh)
-
-
-def line(text, x, y, size, fill, weight=400, anchor="start"):
-    """One line of outlined lettering, from data/alphabet.json."""
-    table, k = ALPHABET[str(weight)], size / ALPHABET["upem"]
-    glyphs = [table.get(c, table[" "]) for c in text]
-    if anchor != "start":
-        x -= sum(g[0] for g in glyphs) * k * (1 if anchor == "end" else 0.5)
-    out, at = [], 0
-    for advance, path in glyphs:
-        if path:
-            out.append(f'<path transform="translate({at})" d="{path}"/>')
-        at += advance
-    return f'<g fill="{fill}" transform="translate({x:.1f} {y:.1f}) scale({k:.5f} {-k:.5f})">{"".join(out)}</g>'
-
-
-def render(data, size=15.5):
+def render(data):
     days = data["days"][-365:]
     counts = [d["count"] for d in days]
     dates = [dt.date.fromisoformat(d["date"]) for d in days]
-    total, busiest = sum(counts), max(counts)
-    top, peak = counts.index(busiest), busiest or 1
+    total, peak = sum(counts), max(counts) or 1
+    peak_i = counts.index(peak)
     active = sum(1 for c in counts if c)
     current, longest = streaks(counts)
 
-    w, left, right, tall = 846, 30, 816, 120
-    ground = 34 + size * 1.6 + tall
-    h = round(ground + size * 5.2)
-    step = (right - left) / len(days)
-    out = []
-    # grass: one blade a day, burnt brighter the busier it was
-    for lo, hi, colour in ((0, .12, "#8f4526"), (.12, .4, "#ff8022"), (.4, 1.01, "#ffde8c")):
-        d = "".join(f"M{left + (i + .5) * step:.1f},{ground:.1f}v{-max(2.5, math.sqrt(c / peak) * tall):.1f}"
-                    for i, c in enumerate(counts) if c and lo < c / peak <= hi)
-        if d:
-            out.append(f'<path class="b" d="{d}" stroke="{colour}" stroke-width="{step * .62:.2f}"/>')
-    out.append(f'<path d="M{left},{ground + .5:.1f}H{right}" stroke="#22384a"/>')
-    big = size > 24
+    W, H = 1200, 330
+    x0, x1, base, amp = 40, 1160, 150, 84
+    step = (x1 - x0) / len(days)
+    r = rng(7)
+
+    # each day is a short burst whose amplitude follows sqrt(count)
+    pts = [(x0, base)]
+    for i, c in enumerate(counts):
+        a = 1.2 + (amp - 4) * math.sqrt(c / peak) if c else r.uniform(0.3, 1.0)
+        for k, sgn in enumerate((1, -1, 0.65, -0.4)):
+            x = x0 + step * (i + (k + 1) / 5)
+            pts.append((x, base - sgn * a * r.uniform(0.7, 1.0)))
+    pts.append((x1, base))
+    trace = "M" + " L".join(f"{f(x)},{f(y)}" for x, y in pts)
+
+    css = f"""
+.ttl{{font:600 17px {SANS};fill:{INK[12]}}}
+.sub{{font:400 14px {SANS};fill:{INK[9]}}}
+.ax{{font:400 12px {SANS};fill:{INK[8]}}}
+.note{{font:500 12.5px {SANS};fill:{INK[11]}}}
+.sum{{font:400 15px {SANS};fill:{INK[10]}}}
+.sum tspan.n{{font-weight:600;fill:{INK[12]}}}
+.ink{{stroke-dasharray:1;stroke-dashoffset:1;animation:ink 5s cubic-bezier(.4,0,.2,1) .3s forwards}}
+@keyframes ink{{to{{stroke-dashoffset:0}}}}
+.late{{opacity:0;animation:late .8s ease 4.6s forwards}}
+@keyframes late{{to{{opacity:1}}}}
+"""
+    body = [f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="8.5" fill="{INK[1]}" stroke="{INK[4]}"/>',
+            f'<text x="{x0}" y="42" class="ttl">Contributions over the last 12 months</text>',
+            f'<text x="{x1}" y="42" text-anchor="end" class="sub">to {dates[-1].day} {dates[-1]:%B %Y}</text>',
+            f'<line x1="{x0}" y1="{base + .5}" x2="{x1}" y2="{base + .5}" stroke="{INK[4]}"/>']
     for i, d in enumerate(dates):
-        if d.day == 1 and i < len(dates) - 14 and (not big or d.month % 3 == 1):
-            out.append(line(f"{d:%b}", left + i * step, ground + size * 1.5, size, "#b9b3a6"))
-    x = left + (top + .5) * step
-    side = "end" if x > w / 2 else "start"
-    if busiest:
-        out.append(line(f"{busiest} on {dates[top].day} {dates[top]:%B}", x + (6 if side == "end" else -4), ground - tall - size * .6, size, "#f6eedd", 400, side))
-    words = [f"{total:,} contributions on {active} days."]
-    tail = f"Current streak {current} {'day' if current == 1 else 'days'}, longest {longest}."
-    if big:
-        words.append(tail)
-        h += round(size * 1.3)
-    else:
-        words[0] += " " + tail
-    for i, sentence in enumerate(words):
-        out.append(line(sentence, left, ground + size * (3.7 + i * 1.35), size, "#f6eedd"))
-    label = (f"{total:,} GitHub contributions in the year to {dates[-1].day} {dates[-1]:%B %Y}, on {active} days. "
-             f"Busiest day {busiest}. {tail}")
-    css = (".b{animation:b 1.8s cubic-bezier(.3,0,.2,1) both}@keyframes b{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}"
-           "@media (prefers-reduced-motion:reduce){.b{animation:none}}")
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-labelledby="a">'
-            f'<title id="a">{label}</title><style>{css}</style><rect width="{w}" height="{h}" fill="rgb(10,24,37)"/>{"".join(out)}</svg>\n')
+        if d.day == 1:
+            x = x0 + step * i
+            body.append(f'<line x1="{f(x)}" y1="{base + amp + 4}" x2="{f(x)}" y2="{base + amp + 10}" stroke="{INK[6]}"/>'
+                        f'<text x="{f(x + 4)}" y="{base + amp + 22}" class="ax">{d:%b}</text>')
+    body.append(f'<path class="ink" pathLength="1" d="{trace}" fill="none" stroke="{TEAL[8]}" stroke-width="1.3" stroke-linejoin="round"/>')
+
+    px = x0 + step * (peak_i + 0.5)
+    anchor = "end" if px > W - 200 else "start"
+    tx = px - 8 if anchor == "end" else px + 8
+    body.append(f'<g class="late"><line x1="{f(px)}" y1="{base - amp - 6}" x2="{f(px)}" y2="{base - amp + 6}" stroke="{INK[10]}"/>'
+                f'<text x="{f(tx)}" y="{base - amp + 4}" text-anchor="{anchor}" class="note">Busiest day: {peak} on {dates[peak_i].day} {dates[peak_i]:%B}</text></g>')
+
+    line = (f'<tspan class="n">{total:,}</tspan> contributions on <tspan class="n">{active}</tspan> days. '
+            f'Current streak <tspan class="n">{current}</tspan> {"day" if current == 1 else "days"}, '
+            f'longest <tspan class="n">{longest}</tspan>.')
+    if data.get("languages"):
+        langs = ", ".join(f'{l["name"].replace(" Notebook", "")} {round(l["share"] * 100)}%' for l in data["languages"][:3])
+        line += f" Public code: {esc(langs)}."
+    body.append(f'<text x="{x0}" y="{H - 26}" class="sum">{line}</text>')
+
+    return document(
+        W, H, f"{LOGIN}: contributions over the last 12 months",
+        f"{total} contributions over the last 365 days on {active} days. Busiest day {peak} "
+        f"on {dates[peak_i]:%d %B %Y}. Current streak {current} days, longest {longest} days.",
+        css, "\n".join(body))
 
 
 def main():
@@ -146,10 +153,10 @@ def main():
     else:
         with open(DATA, encoding="utf-8") as fh:
             data = json.load(fh)
-    for name, size in OUT.items():
-        with open(os.path.join(ROOT, "assets", name), "w", encoding="utf-8") as fh:
-            fh.write(render(data, size))
-    print(f"wrote {', '.join(OUT)} from {len(data['days'])} days")
+    svg = render(data)
+    with open(OUT, "w", encoding="utf-8") as fh:
+        fh.write(svg)
+    print(f"wrote {os.path.relpath(OUT, ROOT)} from {len(data['days'])} days")
 
 
 if __name__ == "__main__":
