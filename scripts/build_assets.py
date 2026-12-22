@@ -11,6 +11,7 @@ Design rules, kept on purpose:
 - each card states its finding in a sentence instead of a stat box
 """
 
+import base64
 import math
 import os
 
@@ -139,7 +140,7 @@ CARD_CSS = f"""
 """
 
 
-def card(slug, *, title, lines, tools, viz, viz_css, desc):
+def card(slug, *, title, lines, tools, viz, viz_css, desc, folder="projects", icon=None):
     text = "".join(f'<text x="22" y="{VH + 62 + i * 21}" class="txt">{esc(l)}</text>' for i, l in enumerate(lines))
     body = f"""<defs><clipPath id="band"><path d="M1,{VH} V9 a8,8 0 0 1 8,-8 H{CW - 9} a8,8 0 0 1 8,8 V{VH} Z"/></clipPath></defs>
 <rect x=".5" y=".5" width="{CW - 1}" height="{CH - 1}" rx="8.5" fill="{SURFACE}" stroke="{HAIR}"/>
@@ -150,7 +151,11 @@ def card(slug, *, title, lines, tools, viz, viz_css, desc):
 <text x="22" y="{VH + 34}" class="ttl">{esc(title)}</text>
 {text}
 <text x="22" y="{CH - 16}" class="stk">{esc(tools)}</text>"""
-    write(f"projects/{slug}.svg", document(CW, CH, title, desc, CARD_CSS + viz_css, body))
+    if icon:
+        with open(os.path.join(ASSETS, icon), "rb") as fh:
+            data = base64.b64encode(fh.read()).decode()
+        body += f'<image x="{CW - 60}" y="{VH + 14}" width="38" height="38" href="data:image/webp;base64,{data}"/>'
+    write(f"{folder}/{slug}.svg", document(CW, CH, title, desc, CARD_CSS + viz_css, body))
 
 
 def viz_underlink():
@@ -679,6 +684,100 @@ PROJECTS = [
 ]
 
 
+# ---------------------------------------------------------------------------
+# App cards: the same card, showing what each app does in its own colours.
+# ---------------------------------------------------------------------------
+
+def viz_saymoth():
+    """A recording becomes a transcript: three speakers' turns appear as it plays."""
+    r = rng(4)
+    cyc, x0, x1 = 14, 96, 538
+    colours = ["#f2bd4b", "#86d290", "#72cbd0"]
+    turns = [(0, .00, .10), (1, .11, .19), (0, .20, .27), (2, .28, .36), (1, .37, .47), (0, .48, .55),
+             (2, .56, .63), (1, .64, .73), (0, .74, .80), (2, .81, .88), (0, .89, 1.0)]
+    span = x1 - x0
+    css = f"""
+.play{{animation:play {cyc}s linear infinite}}
+@keyframes play{{0%{{transform:translateX(0)}}80%,100%{{transform:translateX({span}px)}}}}
+.said{{animation:said {cyc}s linear infinite}}
+@keyframes said{{0%{{clip-path:inset(0 100% 0 0)}}80%,97%{{clip-path:inset(0 0 0 0);opacity:1}}100%{{clip-path:inset(0 0 0 0);opacity:0}}}}
+"""
+    wave = []
+    n = 110
+    for i in range(n):
+        t = (i + .5) / n
+        who = next((w for w, a, b in turns if a <= t < b), None)
+        h = 3 if who is None else 7 + 25 * abs(math.sin(i * .9) * r.uniform(.45, 1))
+        wave.append((x0 + t * span, h, who))
+    bars = lambda fill: "".join(f'<rect x="{f(x - 1.2)}" y="{f(50 - h / 2)}" width="2.4" height="{f(h)}" rx="1.2" fill="{fill(w)}"/>' for x, h, w in wave)
+    lanes, names = [], []
+    for w, c in enumerate(colours):
+        y = 92 + w * 25
+        names.append(f'<circle cx="27" cy="{y}" r="4" fill="{c}"/><text x="38" y="{y + 4}" class="lbl">Speaker {w + 1}</text>'
+                     f'<rect x="{x0}" y="{y - 5}" width="{span}" height="10" rx="5" fill="{INK[2]}"/>')
+        for who, a, b in turns:
+            if who == w:
+                lanes.append(f'<rect x="{f(x0 + a * span)}" y="{y - 5}" width="{f((b - a) * span)}" height="10" rx="5" fill="{c}"/>')
+    out = [f'<text x="22" y="54" class="lbl2">Recording</text>', bars(lambda w: INK[5]), "".join(names),
+           f'<g class="said"><rect x="{x0}" y="20" width="{span}" height="140" fill="none"/>'
+           f'{bars(lambda w: INK[5] if w is None else colours[w])}{"".join(lanes)}</g>',
+           f'<line class="play" x1="{x0}" y1="26" x2="{x0}" y2="154" stroke="{INK[12]}" stroke-width="1.5"/>']
+    return "\n".join(out), css
+
+
+def viz_velic():
+    """Velic playing a video: the sun goes down as the timeline fills."""
+    cyc, bar_y = 18, 157
+    x0, x1 = 78, 432
+    css = f"""
+.sun{{animation:sun {cyc}s linear infinite}}
+@keyframes sun{{0%{{transform:translateY(0)}}94%,100%{{transform:translateY(70px)}}}}
+.fill{{transform-origin:{x0}px 0;animation:fill {cyc}s linear infinite}}
+@keyframes fill{{0%{{transform:scaleX(0)}}94%,100%{{transform:scaleX(1)}}}}
+.knob{{animation:knob {cyc}s linear infinite}}
+@keyframes knob{{0%{{transform:translateX(0)}}94%,100%{{transform:translateX({x1 - x0}px)}}}}
+"""
+    hills = []
+    for i, (base, amp, col) in enumerate([(92, 10, "#7d4a6d"), (106, 9, "#5b3a66"), (120, 8, "#3f2c57"), (132, 6, "#291f42")]):
+        fn = periodic_noise(rng(20 + i), CW * 1.4, 6)
+        pts = [(x, base - amp * fn(x)) for x in range(0, CW + 1, 20)]
+        hills.append(f'<path d="{smooth_path(pts)}L{CW},140L0,140Z" fill="{col}"/>')
+    orange = "#e8811f"
+    out = [f'<defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2a5e"/>'
+           f'<stop offset=".55" stop-color="#a4527a"/><stop offset="1" stop-color="#ef8f63"/></linearGradient></defs>',
+           f'<rect width="{CW}" height="138" fill="url(#dusk)"/>',
+           f'<circle class="sun" cx="392" cy="46" r="15" fill="#ffd79a"/>', *hills,
+           f'<rect y="138" width="{CW}" height="{VH - 138}" fill="#151515"/>',
+           f'<rect x="22" y="{bar_y - 9}" width="30" height="18" rx="4" fill="{orange}"/><path d="M34,{bar_y - 5}l7,5l-7,5Z" fill="#fff"/>',
+           f'<rect x="{x0}" y="{bar_y - 2}" width="{x1 - x0}" height="4" rx="2" fill="{INK[5]}"/>',
+           f'<rect class="fill" x="{x0}" y="{bar_y - 2}" width="{x1 - x0}" height="4" fill="{orange}"/>',
+           f'<circle class="knob" cx="{x0}" cy="{bar_y}" r="5" fill="{orange}"/>',
+           f'<text x="538" y="{bar_y + 4}" text-anchor="end" class="lbl">Ridge at dusk</text>']
+    return "\n".join(out), css
+
+
+APPS = [
+    ("saymoth", viz_saymoth, dict(
+        title="Saymoth",
+        lines=["Turns recordings into transcripts that show who said what,",
+               "using any of eight speech-to-text services and your own key."],
+        tools="Free and open source. Mac, Windows and Linux. Built with Rust, Tauri and React.",
+        desc="A recording plays and each of three speakers' turns appears in their own colour.")),
+    ("velic", viz_velic, dict(
+        title="Velic",
+        lines=["Plays almost any video or music file, disc or stream, and",
+               "keeps your folders in a library. Design by JUXTOPPOSED."],
+        tools="Free and open source. Mac, Windows and Linux. Built with Rust, egui and ffmpeg.",
+        desc="A video of a sunset plays above Velic's orange timeline.")),
+]
+
+
+def build_apps():
+    for slug, viz_fn, meta in APPS:
+        viz, css = viz_fn()
+        card(slug, viz=viz, viz_css=css, folder="apps", icon=f"apps/{slug}-icon.webp", **meta)
+
+
 def build_cards():
     for slug, viz_fn, meta in PROJECTS:
         viz, css = viz_fn()
@@ -688,3 +787,4 @@ def build_cards():
 if __name__ == "__main__":
     write("hero.svg", build_hero())
     build_cards()
+    build_apps()
