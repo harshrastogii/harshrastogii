@@ -62,6 +62,18 @@ Each image shows how the project works. Select one to open it.
 
 </details>
 
+## Apps
+
+Desktop apps I make alongside the data work. Both are free, with the code on GitHub.
+
+<p>
+  <a href="https://harshrastogi.au/projects/saymoth"><img width="49%" src="./assets/apps/saymoth.svg" alt="Saymoth: turns recordings into transcripts that show who said what, using any of eight speech-to-text services and your own key. Free for Mac, Windows and Linux." /></a>
+  <a href="https://harshrastogi.au/projects/velic"><img width="49%" src="./assets/apps/velic.svg" alt="Velic: plays almost any video or music file, disc or stream, and keeps your folders in a library. Free for Mac, Windows and Linux." /></a>
+</p>
+
+- **Saymoth:** [Download](https://harshrastogi.au/projects/saymoth#install), [Code](https://github.com/harshrastogii/saymoth). There's no account or server, and a recording goes only to the service you choose.
+- **Velic:** [Download](https://harshrastogi.au/projects/velic#install), [Code](https://github.com/harshrastogii/velic). The interface is based on [VLC Redesign by JUXTOPPOSED](https://www.figma.com/community/file/1691465999134370980/vlc-redesign), used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) with changes.
+
 ## Experience
 
 **Environmental Data Consultant (contract)**, Landcare NT, Darwin. Oct 2026 to present
