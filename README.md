@@ -52,13 +52,13 @@ Each image shows how the project works. Select one to open it.
 | **RainSignal AU** | Live BoM observations run through frozen rainfall models trained on 267,317 station-days for 49 towns. An observation and an estimate are never shown as the same thing, and stale data is labelled stale. | [Live site](https://rainsignal.harshlabs.workers.dev/), [Code](https://github.com/harshrastogii/rainsignal-au), [Write-up](https://harshrastogi.au/projects/rainsignal) |
 | **RoadState** | The Territory's road problem is seasonal access, not congestion: 78% of traffic is in Darwin and 66% of the year's closures begin in the wet. | [Live site](https://roadstate.harshrastogii.com), [Code](https://github.com/harshrastogii/RoadState) |
 | **NT Crime Intelligence** | Switching from raw counts to per-capita rates reorders which communities are most affected. Ships a clean 2008–2026 public dataset. | [Live site](https://harshrastogii-nt-crime-dashboard.hf.space/), [Code](https://github.com/harshrastogii/nt-crime-dashboard) |
-| **Gradaroo** | An AI career platform for Australian students and graduates: live jobs, who hires from each of 40 universities, resume and cover-letter tools, and Roo, a voice assistant. AI output is checked by code, not taken on trust. | [Live site](https://gradaroo.com.au) |
+| **Gradaroo** | A free job-search site for anyone looking for work in Australia: search live jobs, see who hires from your university, and apply with a resume and cover letter that sound like you. | [Live site](https://gradaroo.com.au) |
 | **Biodiversity Surrogate Validation** | A pre-registered test of open spatial surrogates against expert assessment. Vegetation-type rarity won, but only modestly: these are screens, not substitutes. | [Code](https://github.com/harshrastogii/biodiversity-surrogate-validation) |
 | **NT Conservation Exposure** | An open-data conservation exposure index for the whole Territory, tested against expert assessment of the Roper River. Agreement was weak, and it came from land convertibility, not biodiversity. | [Code](https://github.com/harshrastogii/nt-conservation-exposure) |
 | **ArmaWatch** | A mobile-friendly rebuild of Wage Peace's map of 127 Australian weapons-industry sites, with filters, summaries and CSV export. | [Live site](https://armawatch.vercel.app/), [Code](https://github.com/harshrastogii/ArmaWatch) |
 | **Australian Charities Analytics** | Descriptive, predictive and diagnostic analysis of the ACNC Charity Register, for a CDU unit. | [Code](https://github.com/harshrastogii/PRT564-Group2-CharityAnalysis) |
 | **Student Central RAG** | Answers student questions from official CDU content with citations, and drafts an escalation email when it can't answer confidently. | In progress |
-| **harshrastogi.au** | My portfolio and writing. A static site with no framework. | [Live site](https://harshrastogi.au/), [Code](https://github.com/harshrastogii/portfolio) |
+| **harshrastogi.au** | My portfolio and writing. A static site with no framework. | [Live site](https://harshrastogi.au/) |
 
 </details>
 
